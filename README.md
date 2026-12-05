@@ -10,29 +10,4 @@
    ```bash
    pip install -r requirements.txt
 
-Reto-2-Las-4-sigmas/
-├── Data/                                   # Carpeta vacía destinada a los 4 archivos oficiales de entrada
-├── Notebooks/                              # Análisis exploratorio, ingeniería de variables y modelado
-│   └── codAlx7.ipynb                       # Notebook principal de modelado y ensamble
-├── scr/                                    # Artefactos base para reproducción del ensamble
-│   └── envio_v3.csv                        # Predicciones base del primer modelo (v3)
-├── mvp/                                    # Aplicación web interactiva y solución Streamlit
-│   ├── Radar_de_Demandaa.html              # Versión HTML autocontenida del MVP (sin conexión)
-│   └── radar_de_demanda/                   # Aplicación completa en Streamlit + generador de artefactos
-│       ├── .streamlit/config.toml          # Configuración visual de Streamlit
-│       ├── artefactos/                     # Tablas precalculadas para el tablero
-│       │   ├── clientes_mvp.csv            # Base puntuada de clientes para priorización
-│       │   ├── curva_ganancia_agosto.csv   # Curva de ganancia acumulada en validación
-│       │   ├── deriva_ago_sep.csv          # Monitoreo de deriva entre agosto y septiembre
-│       │   ├── historico_perfiles.csv      # Evolución histórica por perfil
-│       │   ├── resumen.json                # Métricas y KPIs globales del modelo
-│       │   ├── tasas_finales.csv           # Tasas proyectadas de desembolso para octubre
-│       │   └── validacion_agosto.csv       # Resultados comparativos vs. líneas base
-│       ├── app.py                          # Aplicación principal en Streamlit
-│       ├── generar_artefactos.py           # Script que regenera todos los CSV/JSON en artefactos/
-│       ├── radar_de_demanda.html           # Copia autocontenida del MVP web
-│       ├── presentacion.pptx               # Presentación oficial del equipo (pitch 6 min)
-│       ├── requirements.txt                # Dependencias específicas de la app Streamlit
-│       └── LEEME.md                        # Guía rápida del módulo MVP
-├── requeriments.txt                        # Dependencias principales del entorno de modelado
-└── README.md                               # Documentación general, estructura e instrucciones de ejecución
+
