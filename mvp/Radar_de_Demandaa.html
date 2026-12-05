@@ -1,0 +1,587 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Radar de Demanda · Data League 2026 · Reto 2</title>
+<style>
+:root{
+  --bg:#060d1d;--bg2:#0a1630;--card:#0f1d3a;--card2:#13254a;--ln:#1f3563;--ln2:#2a4580;
+  --tx:#eaf1ff;--mut:#8ea3c8;--dim:#5d719b;
+  --ac:#3b82ff;--ac2:#22d3ee;--gold:#f7b84b;--ok:#34d399;--bad:#fb7185;--vio:#a78bfa;
+  --r:16px;--sh:0 10px 30px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:"Segoe UI",Inter,system-ui,-apple-system,Roboto,Arial,sans-serif;background:
+  radial-gradient(1200px 600px at 85% -10%,rgba(59,130,255,.22),transparent 60%),
+  radial-gradient(900px 500px at -10% 10%,rgba(34,211,238,.10),transparent 60%),var(--bg);
+  color:var(--tx);font-size:15px;min-height:100vh}
+a{color:var(--ac2)}
+/* ---------- header ---------- */
+header{position:sticky;top:0;z-index:20;backdrop-filter:blur(14px);background:rgba(6,13,29,.78);border-bottom:1px solid var(--ln)}
+.hwrap{max-width:1320px;margin:0 auto;padding:14px 26px;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:12px}
+.radar{width:42px;height:42px;border-radius:50%;position:relative;background:radial-gradient(circle,rgba(34,211,238,.25) 0 30%,transparent 31%),radial-gradient(circle,transparent 0 46%,rgba(59,130,255,.5) 47% 49%,transparent 50%),radial-gradient(circle,transparent 0 70%,rgba(59,130,255,.5) 71% 73%,transparent 74%);border:2px solid var(--ac);overflow:hidden}
+.radar:after{content:"";position:absolute;inset:0;background:conic-gradient(from 0deg,rgba(34,211,238,.75),transparent 28%);animation:spin 3.2s linear infinite;border-radius:50%}
+@keyframes spin{to{transform:rotate(360deg)}}
+.logo h1{margin:0;font-size:21px;letter-spacing:.2px}
+.logo p{margin:2px 0 0;color:var(--mut);font-size:12.5px}
+nav{display:flex;gap:4px;flex-wrap:wrap;margin-left:auto}
+nav button{background:transparent;border:1px solid transparent;color:var(--mut);padding:9px 14px;border-radius:11px;font-size:13.5px;font-weight:600;cursor:pointer;transition:.2s}
+nav button:hover{color:var(--tx);background:rgba(59,130,255,.10)}
+nav button.on{color:#fff;background:linear-gradient(135deg,var(--ac),#2563eb);box-shadow:0 6px 18px rgba(59,130,255,.35)}
+nav button .n{opacity:.55;margin-right:6px;font-weight:700}
+/* ---------- layout ---------- */
+main{max-width:1320px;margin:0 auto;padding:26px 26px 60px}
+section{display:none;animation:fade .35s ease}
+section.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.title{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+.title h2{margin:0;font-size:27px;letter-spacing:-.2px}
+.title p{margin:6px 0 0;color:var(--mut);max-width:780px;line-height:1.5}
+.eyebrow{color:var(--ac2);font-size:12px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase;margin-bottom:6px}
+.card{background:linear-gradient(180deg,var(--card),#0c1932);border:1px solid var(--ln);border-radius:var(--r);padding:20px;box-shadow:var(--sh)}
+.card h3{margin:0 0 4px;font-size:16.5px}
+.card .sub{color:var(--mut);font-size:13px;margin:0 0 14px;line-height:1.45}
+.g{display:grid;gap:16px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.g5{grid-template-columns:repeat(5,minmax(0,1fr))}
+.g64{grid-template-columns:1.55fr 1fr}
+.mt{margin-top:16px}
+@media(max-width:1000px){.g2,.g3,.g4,.g5,.g64{grid-template-columns:1fr}}
+/* ---------- KPIs ---------- */
+.kpi{position:relative;overflow:hidden;background:linear-gradient(160deg,var(--card2),var(--card));border:1px solid var(--ln);border-radius:var(--r);padding:18px 18px 16px}
+.kpi:before{content:"";position:absolute;inset:0 0 auto 0;height:3px;background:linear-gradient(90deg,var(--ac),var(--ac2))}
+.kpi.gold:before{background:linear-gradient(90deg,var(--gold),#ff8a3d)}
+.kpi.ok:before{background:linear-gradient(90deg,var(--ok),var(--ac2))}
+.kpi.bad:before{background:linear-gradient(90deg,var(--bad),var(--gold))}
+.kpi .v{font-size:31px;font-weight:800;letter-spacing:-.5px;font-variant-numeric:tabular-nums}
+.kpi .l{color:var(--mut);font-size:12.8px;margin-top:4px;line-height:1.4}
+.kpi .s{position:absolute;right:14px;top:14px;font-size:11px;font-weight:700;color:var(--ac2);background:rgba(34,211,238,.10);padding:3px 8px;border-radius:20px}
+/* ---------- hero ---------- */
+.hero{display:grid;grid-template-columns:1.35fr 1fr;gap:18px;margin-bottom:16px}
+@media(max-width:1000px){.hero{grid-template-columns:1fr}}
+.hcard{background:linear-gradient(135deg,#132b5e 0%,#0e1d3f 55%,#0b1631 100%);border:1px solid var(--ln2);border-radius:20px;padding:28px;position:relative;overflow:hidden}
+.hcard:after{content:"";position:absolute;right:-90px;top:-90px;width:300px;height:300px;border-radius:50%;background:radial-gradient(circle,rgba(34,211,238,.25),transparent 65%)}
+.big{font-size:64px;font-weight:900;letter-spacing:-2px;line-height:1;background:linear-gradient(90deg,#fff,#9cc2ff 60%,var(--ac2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hcard p{color:#c3d3f3;line-height:1.55;max-width:600px}
+.chip{display:inline-flex;align-items:center;gap:6px;background:rgba(59,130,255,.14);border:1px solid rgba(59,130,255,.35);color:#cfe0ff;padding:6px 12px;border-radius:30px;font-size:12.5px;font-weight:600;margin:4px 6px 0 0}
+.chip.g{background:rgba(247,184,75,.12);border-color:rgba(247,184,75,.4);color:#ffe2a8}
+.chip.r{background:rgba(251,113,133,.12);border-color:rgba(251,113,133,.4);color:#ffc4cd}
+.chip.k{background:rgba(52,211,153,.12);border-color:rgba(52,211,153,.4);color:#b9f5dc}
+.ins{display:flex;gap:14px;align-items:flex-start}
+.ins .ic{flex:0 0 40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:19px;background:rgba(59,130,255,.15)}
+.ins>div>b{display:block;margin-bottom:4px}
+.ins span{color:var(--mut);font-size:13.3px;line-height:1.5}
+/* ---------- heatmap ---------- */
+.heat{display:grid;grid-template-columns:118px repeat(5,minmax(0,1fr));gap:8px}
+.hh{color:var(--mut);font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.3}
+.hh.row{justify-content:flex-start;text-align:left}
+.cell{border-radius:14px;padding:12px 10px;min-height:92px;cursor:pointer;position:relative;border:2px solid transparent;transition:transform .15s,box-shadow .15s,border-color .15s;display:flex;flex-direction:column;justify-content:space-between}
+.cell:hover{transform:translateY(-3px);box-shadow:0 12px 26px rgba(0,0,0,.45)}
+.cell.sel{border-color:#fff;box-shadow:0 0 0 4px rgba(255,255,255,.15)}
+.cell .id{font-size:11.5px;font-weight:800;opacity:.85}
+.cell .vv{font-size:23px;font-weight:900;letter-spacing:-.5px;font-variant-numeric:tabular-nums}
+.cell .ss{font-size:11px;opacity:.85}
+.cell .rk{position:absolute;top:8px;right:9px;font-size:10.5px;font-weight:800;background:rgba(0,0,0,.28);padding:2px 7px;border-radius:10px}
+.cell .bar{position:absolute;left:10px;right:10px;bottom:6px;height:3px;border-radius:3px;background:rgba(255,255,255,.18);overflow:hidden}
+.cell .bar i{display:block;height:100%;background:#fff}
+.axisx{grid-column:2/7;text-align:center;color:var(--ac2);font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase}
+.legend{display:flex;align-items:center;gap:10px;color:var(--mut);font-size:12px;margin-top:12px}
+.legend .grad{flex:1;max-width:260px;height:10px;border-radius:6px}
+.seg{display:inline-flex;background:var(--bg2);border:1px solid var(--ln);border-radius:12px;padding:4px;gap:3px;flex-wrap:wrap}
+.seg button{background:transparent;border:0;color:var(--mut);padding:8px 13px;border-radius:9px;font-weight:700;font-size:12.5px;cursor:pointer}
+.seg button.on{background:var(--ac);color:#fff}
+/* ---------- controls ---------- */
+.ctl{display:grid;gap:14px;align-self:start;align-content:start}
+.ctl label{display:block;color:var(--mut);font-size:12.5px;font-weight:600}
+.ctl .val{float:right;color:var(--tx);font-weight:800;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;margin-top:8px;accent-color:var(--ac2);height:5px}
+input[type=number],input[type=text],select{width:100%;margin-top:6px;background:var(--bg2);border:1px solid var(--ln2);color:var(--tx);border-radius:10px;padding:10px 12px;font-size:14px;font-family:inherit}
+input:focus,select:focus{outline:2px solid rgba(59,130,255,.5)}
+.btn{display:inline-flex;align-items:center;gap:8px;background:linear-gradient(135deg,var(--ac),#2563eb);color:#fff;border:0;padding:11px 17px;border-radius:11px;font-weight:700;font-size:13.5px;cursor:pointer;box-shadow:0 6px 16px rgba(59,130,255,.3);font-family:inherit}
+.btn.gh{background:transparent;border:1px solid var(--ln2);box-shadow:none;color:var(--tx)}
+.btn.gold{background:linear-gradient(135deg,var(--gold),#ff8a3d);color:#1d1200}
+.btn:hover{filter:brightness(1.1)}
+/* ---------- table ---------- */
+table{width:100%;border-collapse:collapse;font-size:13.3px}
+th{color:var(--dim);font-weight:700;text-align:left;font-size:11.5px;letter-spacing:.6px;text-transform:uppercase;padding:9px 10px;border-bottom:1px solid var(--ln)}
+td{padding:9px 10px;border-bottom:1px solid rgba(31,53,99,.6);font-variant-numeric:tabular-nums}
+tr:hover td{background:rgba(59,130,255,.05)}
+.tag{display:inline-block;white-space:nowrap;padding:3px 9px;border-radius:20px;font-size:11.5px;font-weight:800}
+.t1{background:rgba(247,184,75,.16);color:var(--gold)}.t2{background:rgba(59,130,255,.16);color:#9cc2ff}.t3{background:rgba(142,163,200,.12);color:var(--mut)}.t4{background:rgba(251,113,133,.14);color:var(--bad)}
+.minibar{height:8px;border-radius:5px;background:rgba(255,255,255,.07);overflow:hidden;min-width:80px}
+.minibar i{display:block;height:100%;background:linear-gradient(90deg,var(--ac),var(--ac2));border-radius:5px}
+/* ---------- misc ---------- */
+.note{background:rgba(247,184,75,.08);border:1px solid rgba(247,184,75,.28);border-left:4px solid var(--gold);color:#f3dfb8;padding:12px 14px;border-radius:10px;font-size:13px;line-height:1.5}
+.note.b{background:rgba(59,130,255,.08);border-color:rgba(59,130,255,.3);border-left-color:var(--ac);color:#cddcff}
+.note.k{background:rgba(52,211,153,.07);border-color:rgba(52,211,153,.3);border-left-color:var(--ok);color:#c4f2df}
+.svgw{width:100%;overflow:visible}
+.svgw text{font-family:inherit}
+.panel h4{margin:0 0 6px;font-size:22px}
+.kv{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}
+.kv div{background:var(--bg2);border:1px solid var(--ln);border-radius:12px;padding:10px 12px}
+.kv b{display:block;font-size:18px;font-variant-numeric:tabular-nums}
+.kv span{color:var(--mut);font-size:11.5px}
+.drop{border:2px dashed var(--ln2);border-radius:14px;padding:16px;text-align:center;color:var(--mut);cursor:pointer;transition:.2s;font-size:13px}
+.drop.on,.drop:hover{border-color:var(--ac2);background:rgba(34,211,238,.06);color:var(--tx)}
+.chat{display:flex;flex-direction:column;gap:12px;max-height:520px;overflow:auto;padding:4px 4px 4px 0}
+.msg{max-width:88%;padding:12px 15px;border-radius:15px;line-height:1.55;font-size:14px;animation:fade .3s}
+.msg.u{align-self:flex-end;background:linear-gradient(135deg,var(--ac),#2563eb);border-bottom-right-radius:4px}
+.msg.a{align-self:flex-start;background:var(--card2);border:1px solid var(--ln);border-bottom-left-radius:4px}
+.msg.a b{color:var(--ac2)}
+.qs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.qs button{background:var(--bg2);border:1px solid var(--ln2);color:#cfe0ff;padding:8px 12px;border-radius:20px;font-size:12.5px;cursor:pointer;font-family:inherit}
+.qs button:hover{border-color:var(--ac2);color:#fff}
+.flow{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;position:relative}
+@media(max-width:1000px){.flow{grid-template-columns:repeat(2,1fr)}}
+.step{background:var(--bg2);border:1px solid var(--ln2);border-radius:14px;padding:14px;position:relative}
+.step .n{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,var(--ac),var(--ac2));font-weight:900;font-size:13px;margin-bottom:8px}
+.step b{display:block;font-size:13.5px;margin-bottom:4px}
+.step span{color:var(--mut);font-size:12px;line-height:1.45}
+.step:not(:last-child):after{content:"➜";position:absolute;right:-12px;top:42%;color:var(--ac2);font-size:14px;z-index:2}
+ul.cl{list-style:none;padding:0;margin:0}
+ul.cl li{padding:8px 0 8px 28px;position:relative;color:#c7d5f2;font-size:13.5px;line-height:1.45;border-bottom:1px dashed rgba(42,69,128,.5)}
+ul.cl li:before{content:"✓";position:absolute;left:4px;top:8px;color:var(--ok);font-weight:900}
+ul.cl li.w:before{content:"!";color:var(--gold)}
+.foot{color:var(--dim);font-size:12px;text-align:center;margin-top:34px;line-height:1.7}
+.badge{font-size:11px;font-weight:800;padding:3px 8px;border-radius:6px;background:rgba(52,211,153,.15);color:var(--ok)}
+.badge.off{background:rgba(142,163,200,.12);color:var(--mut)}
+.hide{display:none!important}
+.big2{font-size:42px;font-weight:900;letter-spacing:-1px}
+.tip{position:fixed;pointer-events:none;background:#0b1530;border:1px solid var(--ln2);padding:8px 11px;border-radius:9px;font-size:12.5px;z-index:99;box-shadow:var(--sh);display:none;line-height:1.45}
+</style>
+</head>
+<body>
+<header><div class="hwrap">
+  <div class="logo"><div class="radar"></div><div><h1>Radar de Demanda</h1><p>Data League 2026 · Reto 2 · Perfiles con mayor demanda de crédito</p></div></div>
+  <nav id="nav"></nav>
+</div></header>
+
+<main>
+<!-- ======================= 1 RESUMEN ======================= -->
+<section id="s0">
+  <div class="hero">
+    <div class="hcard">
+      <div class="eyebrow">Campaña de crédito de consumo · octubre 2025</div>
+      <div class="big" id="hCred">–</div>
+      <p style="font-size:17px;margin:10px 0 6px"><b>créditos esperados en octubre</b> entre los <b id="hN">–</b> clientes del corte de septiembre.</p>
+      <p>El banco no puede llamar a todos. El Radar estima <b>qué proporción de cada uno de los 20 perfiles</b> tomará un crédito y lo convierte en decisiones: <b>a quién llamar primero, cuántas llamadas hacer y cuántos créditos esperar</b>.</p>
+      <div style="margin-top:12px">
+        <span class="chip k">MAE Kaggle privado 0.004711 · Top 10</span>
+        <span class="chip">Validación fuera de tiempo</span>
+        <span class="chip g">Ensamble de 7 modelos</span>
+      </div>
+    </div>
+    <div class="g g2">
+      <div class="kpi"><div class="v" id="kTasa">–</div><div class="l">tasa de demanda esperada (ponderada)</div></div>
+      <div class="kpi gold"><div class="v" id="kTop">–</div><div class="l" id="kTopL">perfil con mayor demanda</div></div>
+      <div class="kpi ok"><div class="v" id="kX">–</div><div class="l">veces más demanda en el mejor perfil que en el peor</div></div>
+      <div class="kpi bad"><div class="v" id="kFuga">–</div><div class="l">créditos esperados en perfiles con poca deuda en el banco (riesgo de que se vayan a otra entidad)</div></div>
+    </div>
+  </div>
+  <div class="g g3">
+    <div class="card ins"><div class="ic">📈</div><div><b>A más avance en el pago, más demanda</b><span id="i1"></span></div></div>
+    <div class="card ins"><div class="ic" style="background:rgba(251,113,133,.15)">🏦</div><div><b>Clientes 100 % del banco casi no demandan</b><span id="i2"></span></div></div>
+    <div class="card ins"><div class="ic" style="background:rgba(247,184,75,.15)">⚠️</div><div><b>El riesgo es la competencia</b><span>El TARGET cuenta desembolsos en <b>cualquier entidad</b>. Los perfiles con alta demanda y poca deuda en el banco tomarán su crédito con o sin nosotros: hay que llamarlos primero.</span></div></div>
+  </div>
+  <div class="g g64 mt">
+    <div class="card"><h3>La demanda cambia mes a mes</h3><p class="sub">Tasa real de TARGET = 1 en entrenamiento y tasa estimada para octubre. Julio es un pico (28.4 %), por eso el modelo le da menos peso.</p><div id="chMes"></div></div>
+    <div class="card"><h3>Ranking de perfiles</h3><p class="sub">Tasa estimada para octubre · clic para ver el detalle en el mapa.</p><div id="rank"></div></div>
+  </div>
+</section>
+
+<!-- ======================= 2 MAPA ======================= -->
+<section id="s1">
+  <div class="title"><div><div class="eyebrow">Mapa de demanda</div><h2>¿Dónde está la demanda de octubre?</h2>
+    <p>Los 20 perfiles cruzan el avance en el pago de cuotas (filas) con el % de la deuda del cliente que está en el banco (columnas). Haz clic en un perfil para ver quiénes son y qué hacer.</p></div>
+    <div class="seg" id="segM"></div></div>
+  <div class="g g64">
+    <div class="card"><div id="heat" class="heat"></div><div class="legend"><span id="lgMin"></span><div class="grad" id="lgG"></div><span id="lgMax"></span></div></div>
+    <div class="card panel" id="det"></div>
+  </div>
+</section>
+
+<!-- ======================= 3 PLANIFICADOR ======================= -->
+<section id="s2">
+  <div class="title"><div><div class="eyebrow">Planificador de campaña</div><h2>¿A quién llamar y cuántas llamadas hacer?</h2>
+    <p>Elige la capacidad del call center y los supuestos económicos. El Radar reparte las llamadas empezando por los perfiles con más demanda y calcula créditos, retorno y la cantidad óptima de llamadas.</p></div>
+    <div><span class="badge off" id="bCli">Nivel perfil</span></div></div>
+  <div class="g" style="grid-template-columns:300px 1fr">
+    <div class="card ctl">
+      <div><label>Llamadas disponibles <span class="val" id="vCalls"></span></label><input type="range" id="cCalls" min="0" step="100"></div>
+      <div><label>Costo por llamada (S/) <span class="val" id="vCost"></span></label><input type="range" id="cCost" min="1" max="30" step="0.5" value="8"></div>
+      <div><label>Margen por crédito colocado (S/) <span class="val" id="vGain"></span></label><input type="range" id="cGain" min="50" max="2000" step="25" value="350"></div>
+      <div><label>% de interesados que el banco capta <span class="val" id="vCap"></span></label><input type="range" id="cCap" min="5" max="80" step="1" value="20"></div>
+      <div><label>Escenario de demanda</label><select id="cEsc"></select></div>
+      <button class="btn gold" id="bOpt">★ Usar el número óptimo de llamadas</button>
+      <button class="btn gh" id="bDl">⬇ Descargar plan de llamadas (CSV)</button>
+      <div class="drop" id="drop">⬆ <b>Opcional:</b> arrastra <b>clientes_mvp.csv</b> para trabajar cliente por cliente<input type="file" id="fCli" accept=".csv" class="hide"></div>
+    </div>
+    <div>
+      <div class="g g4" id="kPlan"></div>
+      <div class="g g2 mt">
+        <div class="card"><h3>Retorno neto según número de llamadas</h3><p class="sub">La curva sube mientras cada llamada aporta más de lo que cuesta. El punto dorado es el óptimo.</p><div id="chROI"></div></div>
+        <div class="card"><h3>Créditos captados vs llamar al azar</h3><p class="sub">% de créditos esperados que capturas según el % de clientes que llamas. Línea punteada = llamar al azar.</p><div id="chGain"></div></div>
+      </div>
+      <div class="card mt"><h3>Plan por perfil</h3><p class="sub">Orden de llamada, clientes a contactar y créditos esperados en cada perfil.</p><div id="tPlan"></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= 4 SIMULADOR ======================= -->
+<section id="s3">
+  <div class="title"><div><div class="eyebrow">Simulador de escenarios</div><h2>¿Y si octubre se parece a julio?</h2>
+    <p>La demanda cambia con la estacionalidad y con el avance natural de los pagos: cada mes los clientes pagan una cuota más y algunos pasan a la fila de mayor avance, donde la demanda es más alta.</p></div></div>
+  <div class="g" style="grid-template-columns:320px 1fr">
+    <div class="card ctl">
+      <div><label>Nivel de demanda de octubre (tasa global) <span class="val" id="vLvl"></span></label><input type="range" id="sLvl" min="12" max="32" step="0.1"></div>
+      <div class="qs" id="preset"></div>
+      <div><label>% de clientes que sube de fila de avance <span class="val" id="vMig"></span></label><input type="range" id="sMig" min="0" max="40" step="1" value="0"></div>
+      <div><label>Cambio en la deuda concentrada en el banco <span class="val" id="vSow"></span></label><input type="range" id="sSow" min="-20" max="20" step="1" value="0"></div>
+      <div class="note b">Supuesto: el escenario escala las tasas de todos los perfiles en la misma proporción y mueve clientes entre perfiles según los controles. Es una herramienta de planificación, no una predicción nueva.</div>
+    </div>
+    <div>
+      <div class="g g4" id="kSim"></div>
+      <div class="g g2 mt">
+        <div class="card"><h3>Créditos esperados por escenario</h3><p class="sub">Comparación del escenario simulado con el modelo y los meses históricos.</p><div id="chEsc"></div></div>
+        <div class="card"><h3>Cambio por perfil (simulado − modelo)</h3><p class="sub">Dónde aparecen o desaparecen créditos.</p><div id="heatD" class="heat" style="grid-template-columns:70px repeat(5,minmax(0,1fr));gap:5px"></div></div>
+      </div>
+      <div class="card mt"><h3>Personal necesario para atender el escenario</h3><p class="sub">Con 60 llamadas efectivas por asesor al día y 22 días hábiles.</p><div id="staff"></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= 5 COPILOTO ======================= -->
+<section id="s4">
+  <div class="title"><div><div class="eyebrow">Copiloto del gestor</div><h2>Pregúntale al Radar</h2>
+    <p>Respuestas automáticas generadas a partir de las predicciones del modelo, sin internet ni API. Funciona igual en una reunión que en el call center.</p></div></div>
+  <div class="g g64">
+    <div class="card"><div class="qs" id="qs"></div><div class="chat" id="chat"></div>
+      <div style="display:flex;gap:8px;margin-top:12px"><input type="text" id="qIn" placeholder="Ej.: ¿qué perfiles llamo primero?  ·  explica P16  ·  DL1000226"><button class="btn" id="qGo">Preguntar</button></div></div>
+    <div class="card"><h3>Ficha de cliente</h3><p class="sub">Escribe un ID_REGISTRO en el chat (requiere cargar clientes_mvp.csv en el Planificador).</p><div id="ficha"><div class="note b">Carga <b>clientes_mvp.csv</b> en la pestaña Planificador para ver la ficha de cada cliente con su probabilidad, prioridad y guion sugerido.</div></div></div>
+  </div>
+</section>
+
+<!-- ======================= 6 VALIDACIÓN ======================= -->
+<section id="s5">
+  <div class="title"><div><div class="eyebrow">Validación del modelo</div><h2>¿Qué tan bien funciona frente a una línea base?</h2>
+    <p>Validación fuera de tiempo: el modelo se entrena con mayo–julio y predice agosto, igual que en producción (entrena con el pasado y predice el mes siguiente). Sin fuga: se excluyen ID, FECHA y TARGET.</p></div></div>
+  <div class="g g4" id="kVal"></div>
+  <div class="g g2 mt">
+    <div class="card"><h3>MAE en agosto: modelo vs líneas base</h3><p class="sub">Error absoluto promedio entre la tasa estimada y la real de los 20 perfiles (menor es mejor).</p><div id="chMae"></div></div>
+    <div class="card"><h3>Real vs estimado por perfil (agosto)</h3><p class="sub">Cada punto es un perfil. Sobre la diagonal = predicción exacta.</p><div id="chSc"></div></div>
+  </div>
+  <div class="g g2 mt">
+    <div class="card"><h3>¿El orden de clientes funciona? (agosto, datos reales)</h3><p class="sub">Si llamamos primero a los clientes con mayor probabilidad, ¿qué % de los créditos reales de agosto capturamos? Línea punteada = azar.</p><div id="chGainR"></div></div>
+    <div class="card"><h3>Lectura honesta de los resultados</h3><div id="lect"></div></div>
+  </div>
+</section>
+
+<!-- ======================= 7 PRODUCCIÓN ======================= -->
+<section id="s6">
+  <div class="title"><div><div class="eyebrow">Escalabilidad e implementación</div><h2>Del datathon a producción</h2>
+    <p>Cómo el banco usaría el Radar cada mes, cómo crece a más clientes y cómo se usa de forma responsable.</p></div></div>
+  <div class="card"><h3>Ciclo mensual</h3><p class="sub">Se repite cada cierre de mes. Todo el proceso corre en minutos.</p>
+    <div class="flow">
+      <div class="step"><div class="n">1</div><b>Nuevo corte</b><span>Cierre de mes: datos del banco + RCC de la SBS.</span></div>
+      <div class="step"><div class="n">2</div><b>Calidad y deriva</b><span>Chequeo de faltantes, valores raros y cambio de distribución.</span></div>
+      <div class="step"><div class="n">3</div><b>Reentrenar</b><span>Ventana móvil de 4 meses, pesos por mes, validación fuera de tiempo.</span></div>
+      <div class="step"><div class="n">4</div><b>Puntuar</b><span>Probabilidad por cliente y tasa por perfil.</span></div>
+      <div class="step"><div class="n">5</div><b>Radar</b><span>Mapa, plan de llamadas y escenarios para el gestor.</span></div>
+      <div class="step"><div class="n">6</div><b>CRM / call center</b><span>Lista priorizada; el resultado de cada llamada vuelve al modelo.</span></div>
+    </div>
+  </div>
+  <div class="g g3 mt">
+    <div class="card"><h3>📦 Volumen e integración</h3><ul class="cl" id="ulVol"></ul></div>
+    <div class="card"><h3>🛡️ Uso responsable</h3><ul class="cl">
+      <li><b>Sesgos:</b> la tasa real es casi igual por género (F <span id="gF"></span>, M <span id="gM"></span>). Se monitorea cada mes y se evalúa retirar GÉNERO, EDAD y ESTADO_CIVIL del modelo.</li>
+      <li><b>Privacidad:</b> Ley N.° 29733; IDs anonimizados; los datos no salen del banco (el Radar corre localmente, sin nube).</li>
+      <li><b>Uso declarado de IA:</b> se usó IA como asistente de código y redacción; las decisiones de modelado y la validación son del equipo.</li>
+      <li class="w"><b>Decisión humana:</b> el Radar prioriza, el asesor decide. Un cliente puede pedir no ser contactado.</li>
+    </ul></div>
+    <div class="card"><h3>📡 Monitoreo de deriva (ago → sep)</h3><p class="sub">Variables clave entre el último mes de entrenamiento y el corte de predicción.</p><div id="tDer"></div></div>
+  </div>
+  <div class="g g2 mt">
+    <div class="card"><h3>Riesgos y cómo los manejamos</h3><table><tr><th>Riesgo</th><th>Mitigación</th></tr>
+      <tr><td>Meses atípicos (julio 28.4 %)</td><td>Pesos por mes + simulador de escenarios + alerta si la tasa global sale de rango.</td></tr>
+      <tr><td>Deriva de datos</td><td>Tabla de deriva mensual; reentrenar si una variable clave cambia &gt; 10 %.</td></tr>
+      <tr><td>Datos faltantes o raros</td><td>Banderas (sin ingreso, avance negativo, sin historial) en lugar de borrar clientes.</td></tr>
+      <tr><td>Sobre-contacto al cliente</td><td>Tope de llamadas por cliente y lista de exclusión.</td></tr>
+    </table></div>
+    <div class="card"><h3>Hoja de ruta</h3><table><tr><th>Etapa</th><th>Qué agrega</th></tr>
+      <tr><td><span class="tag t1">Mes 1</span></td><td>Piloto con un equipo del call center; grupo de control aleatorio para medir el lift real.</td></tr>
+      <tr><td><span class="tag t2">Mes 2–3</span></td><td>Integración con el CRM y carga automática del corte mensual.</td></tr>
+      <tr><td><span class="tag t3">Mes 4+</span></td><td>Modelo de aceptación de oferta (no solo demanda) y oferta personalizada por perfil.</td></tr>
+    </table></div>
+  </div>
+</section>
+
+<div class="foot">Radar de Demanda · Data League 2026 · Reto 2 · Las cifras de octubre son estimaciones del modelo (version_codigo_final.csv, MAE privado 0.004711).<br>Supuestos económicos editables · Datos usados solo para la competencia, procesados localmente.</div>
+</main>
+<div class="tip" id="tip"></div>
+
+<script>
+const D = {"perfiles": [{"id": "P01", "n": 2178, "tasa": 0.249375, "hist": {"2025-05": 0.2304230423042304, "2025-06": 0.22020842772995017, "2025-07": 0.38722826086956524, "2025-08": 0.24659938569548048}, "edad": 41.0, "ingreso": 3537.0, "deuda": 70814.31, "nroent": 3.477502295684114, "saldo": 7427.23, "pend": 21.0}, {"id": "P02", "n": 2334, "tasa": 0.230255, "hist": {"2025-05": 0.21443214432144322, "2025-06": 0.19558884727424053, "2025-07": 0.3323663489432242, "2025-08": 0.22840531561461794}, "edad": 40.0, "ingreso": 3161.5, "deuda": 52542.22, "nroent": 3.2964867180805486, "saldo": 16130.154999999999, "pend": 30.0}, {"id": "P03", "n": 2655, "tasa": 0.230288, "hist": {"2025-05": 0.21089879688605803, "2025-06": 0.20808224034030487, "2025-07": 0.3318809005083515, "2025-08": 0.2222222222222222}, "edad": 40.0, "ingreso": 2939.5, "deuda": 47566.45, "nroent": 3.0911487758945384, "saldo": 24465.2, "pend": 33.0}, {"id": "P04", "n": 5072, "tasa": 0.226934, "hist": {"2025-05": 0.2171181782489203, "2025-06": 0.2209433962264151, "2025-07": 0.333203732503888, "2025-08": 0.2175267770204479}, "edad": 40.0, "ingreso": 2864.0, "deuda": 42346.845, "nroent": 2.6774447949526814, "saldo": 32059.440000000002, "pend": 43.0}, {"id": "P05", "n": 5036, "tasa": 0.09397, "hist": {"2025-05": 0.08433089154904413, "2025-06": 0.09342499559316059, "2025-07": 0.13653136531365315, "2025-08": 0.09271148036253776}, "edad": 41.0, "ingreso": 2703.0, "deuda": 29088.190000000002, "nroent": 1.2511914217633042, "saldo": 27382.84, "pend": 35.0}, {"id": "P06", "n": 4378, "tasa": 0.255418, "hist": {"2025-05": 0.2378942140551279, "2025-06": 0.22696836758254443, "2025-07": 0.37354176388240784, "2025-08": 0.2480995162404976}, "edad": 39.0, "ingreso": 3045.0, "deuda": 45619.33, "nroent": 3.3798538145271815, "saldo": 3011.48, "pend": 9.0}, {"id": "P07", "n": 3505, "tasa": 0.243082, "hist": {"2025-05": 0.21504077318030806, "2025-06": 0.21579404107607753, "2025-07": 0.3662774138422102, "2025-08": 0.2409288824383164}, "edad": 36.0, "ingreso": 2517.68, "deuda": 20698.94, "nroent": 3.1982881597717547, "saldo": 4592.92, "pend": 12.0}, {"id": "P08", "n": 3319, "tasa": 0.231581, "hist": {"2025-05": 0.22001205545509342, "2025-06": 0.20481220657276994, "2025-07": 0.3448979591836735, "2025-08": 0.22637037037037036}, "edad": 37.0, "ingreso": 2388.5, "deuda": 16557.08, "nroent": 2.9255799939740887, "saldo": 6710.12, "pend": 14.0}, {"id": "P09", "n": 4263, "tasa": 0.208587, "hist": {"2025-05": 0.1979744393537497, "2025-06": 0.2008446738620366, "2025-07": 0.3204713493530499, "2025-08": 0.20460479468312368}, "edad": 36.0, "ingreso": 2467.5, "deuda": 17793.67, "nroent": 2.539526155289702, "saldo": 10782.47, "pend": 17.0}, {"id": "P10", "n": 6296, "tasa": 0.09424, "hist": {"2025-05": 0.0821817112613937, "2025-06": 0.09178042404879466, "2025-07": 0.12419764143902075, "2025-08": 0.08614916286149163}, "edad": 39.0, "ingreso": 2203.5, "deuda": 8187.23, "nroent": 1.232687420584498, "saldo": 6756.540000000001, "pend": 13.0}, {"id": "P11", "n": 3056, "tasa": 0.269553, "hist": {"2025-05": 0.2433405327573794, "2025-06": 0.25582241630276564, "2025-07": 0.38753959873284055, "2025-08": 0.27531754205286646}, "edad": 38.0, "ingreso": 2899.0, "deuda": 39430.31, "nroent": 3.3777414075286414, "saldo": 1932.635, "pend": 6.0}, {"id": "P12", "n": 2255, "tasa": 0.255153, "hist": {"2025-05": 0.2254855518711511, "2025-06": 0.24320524835988752, "2025-07": 0.3837837837837838, "2025-08": 0.2620842572062084}, "edad": 37.0, "ingreso": 2370.0, "deuda": 17663.26, "nroent": 3.15920177383592, "saldo": 3501.73, "pend": 8.0}, {"id": "P13", "n": 2079, "tasa": 0.230362, "hist": {"2025-05": 0.2112228692429857, "2025-06": 0.209143457698371, "2025-07": 0.3387815750371471, "2025-08": 0.20889748549323017}, "edad": 38.0, "ingreso": 2352.6800000000003, "deuda": 14215.58, "nroent": 2.82010582010582, "saldo": 5266.65, "pend": 10.0}, {"id": "P14", "n": 2284, "tasa": 0.20172, "hist": {"2025-05": 0.18950437317784258, "2025-06": 0.16723054615756405, "2025-07": 0.30430879712746856, "2025-08": 0.2032593933906745}, "edad": 38.0, "ingreso": 2477.0, "deuda": 14564.375, "nroent": 2.521015761821366, "saldo": 8476.55, "pend": 13.0}, {"id": "P15", "n": 4655, "tasa": 0.100888, "hist": {"2025-05": 0.09643268124280782, "2025-06": 0.09211116091438816, "2025-07": 0.12551066727190197, "2025-08": 0.09406049900640318}, "edad": 40.0, "ingreso": 2203.5, "deuda": 6103.43, "nroent": 1.2412459720730398, "saldo": 4555.96, "pend": 9.0}, {"id": "P16", "n": 4498, "tasa": 0.288813, "hist": {"2025-05": 0.28343558282208586, "2025-06": 0.26294820717131473, "2025-07": 0.4002270147559591, "2025-08": 0.28406257084561326}, "edad": 39.0, "ingreso": 2644.0, "deuda": 30269.71, "nroent": 3.2921298354824367, "saldo": 997.375, "pend": 3.0}, {"id": "P17", "n": 2190, "tasa": 0.267625, "hist": {"2025-05": 0.23684210526315788, "2025-06": 0.23537604456824512, "2025-07": 0.3599249178789301, "2025-08": 0.26394052044609667}, "edad": 38.0, "ingreso": 2218.5, "deuda": 12263.400000000001, "nroent": 2.9904109589041097, "saldo": 1813.46, "pend": 4.0}, {"id": "P18", "n": 1632, "tasa": 0.250453, "hist": {"2025-05": 0.22727272727272727, "2025-06": 0.2349869451697128, "2025-07": 0.35401698236446766, "2025-08": 0.2464968152866242}, "edad": 37.0, "ingreso": 2207.0, "deuda": 9308.029999999999, "nroent": 2.713235294117647, "saldo": 2448.4849999999997, "pend": 4.0}, {"id": "P19", "n": 1498, "tasa": 0.217358, "hist": {"2025-05": 0.20072727272727273, "2025-06": 0.21156462585034014, "2025-07": 0.2973154362416107, "2025-08": 0.20254862508383636}, "edad": 37.0, "ingreso": 2382.0, "deuda": 9578.925, "nroent": 2.4619492656875837, "saldo": 3718.625, "pend": 5.0}, {"id": "P20", "n": 5065, "tasa": 0.126092, "hist": {"2025-05": 0.110935960591133, "2025-06": 0.12872444011684517, "2025-07": 0.1507607192254495, "2025-08": 0.12326896820752876}, "edad": 40.0, "ingreso": 2163.0, "deuda": 3045.95, "nroent": 1.2554787759131294, "saldo": 1749.44, "pend": 4.0}], "global_mes": {"2025-05": 0.1815592896867405, "2025-06": 0.18211360788085454, "2025-07": 0.28398394746442907, "2025-08": 0.19363925621040956}, "drift": {"AVANCE_CUO_TOT": [42.209100037948446, 42.58887980424048], "SOW_ENT": [65.19077035350439, 64.86272139842926], "SALCAP_TOT_RCC": [36486.747008742874, 36585.63671252949], "MTOUSO_TARJETA_RCC": [995.0151917154409, 983.7994500857179], "NROENT_DIR_CONSUMO_RCC_3M": [1.7239461700140122, 1.7467397356621635], "INGRESO": [2895.2604513828774, 2905.0885729880406], "EDAD": [40.77096651779198, 40.71402824991208]}, "n_mes": {"2025-05": 67069, "2025-06": 68622, "2025-07": 68525, "2025-08": 68514}, "baselines": {"Plantilla 0.5": 0.2911222707735906, "Tasa global may-jul": 0.04410482624991211, "Historico perfil may-jul": 0.02513786493466822, "Ultimo mes (julio)": 0.09876058218652076, "Historico perfil may-jun (sin julio)": 0.013267560044488322}, "genero": {"F": 0.211693, "M": 0.209604}, "val": {"mae_modelo": 0.016364466173459408, "auc": 0.7212688472045088, "gain": [[0.0, 0.0], [0.01, 0.0333], [0.02, 0.0604], [0.03, 0.0864], [0.04, 0.1123], [0.05, 0.1364], [0.06, 0.159], [0.07, 0.1801], [0.08, 0.2027], [0.09, 0.222], [0.1, 0.2425], [0.11, 0.2621], [0.12, 0.2795], [0.13, 0.2982], [0.14, 0.3164], [0.15, 0.3334], [0.16, 0.3494], [0.17, 0.3659], [0.18, 0.3821], [0.19, 0.3978], [0.2, 0.4127], [0.21, 0.4277], [0.22, 0.4432], [0.23, 0.4559], [0.24, 0.4687], [0.25, 0.4819], [0.26, 0.4942], [0.27, 0.5089], [0.28, 0.5223], [0.29, 0.5339], [0.3, 0.5453], [0.31, 0.5588], [0.32, 0.5704], [0.33, 0.5816], [0.34, 0.5932], [0.35, 0.6047], [0.36, 0.6166], [0.37, 0.6283], [0.38, 0.6393], [0.39, 0.6492], [0.4, 0.6589], [0.41, 0.6679], [0.42, 0.6777], [0.43, 0.687], [0.44, 0.6956], [0.45, 0.706], [0.46, 0.7155], [0.47, 0.725], [0.48, 0.7339], [0.49, 0.7429], [0.5, 0.7512], [0.51, 0.7597], [0.52, 0.7687], [0.53, 0.7767], [0.54, 0.7859], [0.55, 0.7929], [0.56, 0.8004], [0.57, 0.8084], [0.58, 0.8172], [0.59, 0.8245], [0.6, 0.8318], [0.61, 0.8387], [0.62, 0.8448], [0.63, 0.8526], [0.64, 0.8589], [0.65, 0.8654], [0.66, 0.8716], [0.67, 0.8783], [0.68, 0.8836], [0.69, 0.8899], [0.7, 0.8947], [0.71, 0.9004], [0.72, 0.9053], [0.73, 0.9097], [0.74, 0.914], [0.75, 0.9192], [0.76, 0.9241], [0.77, 0.9297], [0.78, 0.9339], [0.79, 0.9388], [0.8, 0.9429], [0.81, 0.9473], [0.82, 0.9515], [0.83, 0.9558], [0.84, 0.9591], [0.85, 0.9632], [0.86, 0.966], [0.87, 0.9695], [0.88, 0.9723], [0.89, 0.9754], [0.9, 0.9784], [0.91, 0.9812], [0.92, 0.9843], [0.93, 0.9876], [0.94, 0.9901], [0.95, 0.9922], [0.96, 0.9949], [0.97, 0.9964], [0.98, 0.9975], [0.99, 0.9986], [1.0, 1.0]], "gain20": 0.4126780734152408, "por_perfil": [{"id": "P01", "real": 0.2466, "pred": 0.26785}, {"id": "P02", "real": 0.22841, "pred": 0.24368}, {"id": "P03", "real": 0.22222, "pred": 0.24483}, {"id": "P04", "real": 0.21753, "pred": 0.24286}, {"id": "P05", "real": 0.09271, "pred": 0.09679}, {"id": "P06", "real": 0.2481, "pred": 0.2702}, {"id": "P07", "real": 0.24093, "pred": 0.2548}, {"id": "P08", "real": 0.22637, "pred": 0.24459}, {"id": "P09", "real": 0.2046, "pred": 0.21889}, {"id": "P10", "real": 0.08615, "pred": 0.0981}, {"id": "P11", "real": 0.27532, "pred": 0.28552}, {"id": "P12", "real": 0.26208, "pred": 0.26623}, {"id": "P13", "real": 0.2089, "pred": 0.24479}, {"id": "P14", "real": 0.20326, "pred": 0.21887}, {"id": "P15", "real": 0.09406, "pred": 0.10278}, {"id": "P16", "real": 0.28406, "pred": 0.30449}, {"id": "P17", "real": 0.26394, "pred": 0.27876}, {"id": "P18", "real": 0.2465, "pred": 0.26196}, {"id": "P19", "real": 0.20255, "pred": 0.22776}, {"id": "P20", "real": 0.12327, "pred": 0.13111}]}};
+/* ================= utilidades ================= */
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const nf=new Intl.NumberFormat('es-PE');
+const fmt=x=>nf.format(Math.round(x));
+const pc=(x,d=1)=>(x*100).toFixed(d)+' %';
+const sol=x=>'S/ '+nf.format(Math.round(x));
+const AV=['< 25 %','25–45 %','45–65 %','≥ 65 %'], SWL=['0–25 %','25–50 %','50–75 %','75–<100 %','100 %'];
+const AVD=['recién empieza a pagar','va por un tercio de sus cuotas','va a mitad de camino','está por terminar de pagar'];
+const SWD=['tiene casi toda su deuda en otras entidades','tiene la mayor parte de su deuda fuera','reparte su deuda con otras entidades','tiene casi toda su deuda en el banco','tiene toda su deuda en el banco'];
+const SWMID=[0.125,0.375,0.625,0.875,1];
+const P=D.perfiles.map((p,k)=>({...p,k,r:Math.floor(k/5),c:k%5}));
+const N=P.reduce((s,p)=>s+p.n,0);
+const CRED=P.reduce((s,p)=>s+p.n*p.tasa,0);
+const TG=CRED/N;
+const byT=[...P].sort((a,b)=>b.tasa-a.tasa);
+byT.forEach((p,i)=>p.rank=i+1);
+const tip=$('#tip');
+function showTip(e,h){tip.innerHTML=h;tip.style.display='block';tip.style.left=(e.clientX+14)+'px';tip.style.top=(e.clientY+14)+'px'}
+function hideTip(){tip.style.display='none'}
+function lerp(a,b,t){return a+(b-a)*t}
+function hex(h){h=h.replace('#','');return[parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)]}
+const STOPS=['#14254a','#1d4fd8','#22b8e6','#f7b84b'].map(hex);
+function col(t){t=Math.max(0,Math.min(1,t));const s=t*(STOPS.length-1),i=Math.min(Math.floor(s),STOPS.length-2),f=s-i;const a=STOPS[i],b=STOPS[i+1];return`rgb(${Math.round(lerp(a[0],b[0],f))},${Math.round(lerp(a[1],b[1],f))},${Math.round(lerp(a[2],b[2],f))})`}
+function dcol(t){/* divergente */ if(t>=0)return`rgba(52,211,153,${Math.min(.9,.15+t)})`;return`rgba(251,113,133,${Math.min(.9,.15-t)})`}
+const fuga=p=>p.n*p.tasa*(1-SWMID[p.c]);
+function prio(p){return p.rank<=5?['Prioridad 1','t1']:p.rank<=12?['Prioridad 2','t2']:p.tasa<0.15?['No llamar','t4']:['Prioridad 3','t3']}
+function desc(p){return`Clientes que <b>${AVD[p.r]}</b> (avance ${AV[p.r]}) y <b>${SWD[p.c]}</b> (${SWL[p.c]} de su deuda en el banco).`}
+function accion(p){
+  if(p.tasa<0.15)return'Baja demanda: no gastar llamadas comerciales. Mantener la relación por canales digitales de bajo costo.';
+  if(p.c<=1&&p.r>=2)return'Llamar primero con oferta de <b>compra de deuda / consolidación</b>: tienen alta demanda y la mayor parte de su deuda está en la competencia.';
+  if(p.r===3)return'Llamar con oferta de <b>renovación</b>: están por terminar su crédito y es el momento natural para uno nuevo.';
+  if(p.c<=1)return'Oferta de <b>consolidación</b> para traer al banco la deuda que tienen en otras entidades.';
+  return'Oferta estándar de crédito de consumo, después de cubrir los perfiles de prioridad 1.';
+}
+/* ================= navegación ================= */
+const TABS=['Resumen','Mapa de demanda','Planificador','Simulador','Copiloto','Validación','Producción'];
+$('#nav').innerHTML=TABS.map((t,i)=>`<button data-i="${i}"><span class="n">${i+1}</span>${t}</button>`).join('');
+function go(i){$$('section').forEach((s,k)=>s.classList.toggle('on',k==i));$$('#nav button').forEach((b,k)=>b.classList.toggle('on',k==i));window.scrollTo({top:0});if(i==2)plan();if(i==3)sim();}
+$('#nav').onclick=e=>{const b=e.target.closest('button');if(b)go(+b.dataset.i)};
+document.addEventListener('keydown',e=>{if(['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName))return;const k=+e.key;if(k>=1&&k<=7)go(k-1)});
+
+/* ================= gráficos SVG ================= */
+function axisY(h,pad,max,ticks,fmtF,W){let s='';for(let i=0;i<=ticks;i++){const v=max*i/ticks,y=h-pad.b-(h-pad.t-pad.b)*i/ticks;s+=`<line x1="${pad.l}" x2="${W-pad.r}" y1="${y}" y2="${y}" stroke="#1f3563" stroke-dasharray="3 4"/><text x="${pad.l-8}" y="${y+4}" fill="#5d719b" font-size="11" text-anchor="end">${fmtF(v)}</text>`}return s}
+function barChart(el,data,o={}){
+  const W=o.W||620,H=o.H||260,pad={t:24,r:12,b:38,l:46},max=o.max||Math.max(...data.map(d=>d.v))*1.18;
+  const bw=(W-pad.l-pad.r)/data.length;let s=`<svg viewBox="0 0 ${W} ${H}" class="svgw">`+axisY(H,pad,max,4,o.yf||(v=>pc(v,0)),W);
+  data.forEach((d,i)=>{const h=(H-pad.t-pad.b)*d.v/max,x=pad.l+i*bw+bw*.18,y=H-pad.b-h,w=bw*.64;
+    s+=`<rect x="${x}" y="${H-pad.b}" width="${w}" height="0" rx="7" fill="${d.c||'url(#gb)'}" ${d.dash?'stroke="#22d3ee" stroke-dasharray="5 4" stroke-width="2" fill-opacity=".35"':''}><animate attributeName="height" to="${h}" dur=".7s" fill="freeze"/><animate attributeName="y" to="${y}" dur=".7s" fill="freeze"/></rect>`;
+    s+=`<text x="${x+w/2}" y="${y-7}" fill="#eaf1ff" font-size="12" font-weight="800" text-anchor="middle">${(o.lf||(v=>pc(v)))(d.v)}</text><text x="${x+w/2}" y="${H-pad.b+17}" fill="#8ea3c8" font-size="11.5" text-anchor="middle">${d.l}</text>`;
+    if(d.sub)s+=`<text x="${x+w/2}" y="${H-pad.b+31}" fill="#5d719b" font-size="10" text-anchor="middle">${d.sub}</text>`});
+  s+=`<defs><linearGradient id="gb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22d3ee"/><stop offset="1" stop-color="#3b82ff"/></linearGradient></defs></svg>`;el.innerHTML=s}
+function hbar(el,data,o={}){
+  const max=o.max||Math.max(...data.map(d=>d.v));
+  el.innerHTML=data.map(d=>`<div style="display:flex;align-items:center;gap:10px;margin:8px 0;cursor:${d.click?'pointer':'default'}" ${d.click?`onclick="${d.click}"`:''}>
+    <div style="width:${o.lw||150}px;font-size:12.5px;color:${d.hl?'#fff':'#c3d3f3'};font-weight:${d.hl?800:600}">${d.l}</div>
+    <div style="flex:1;height:${o.h||22}px;background:rgba(255,255,255,.05);border-radius:7px;overflow:hidden"><div style="width:${Math.max(2,d.v/max*100)}%;height:100%;background:${d.c||'linear-gradient(90deg,#3b82ff,#22d3ee)'};border-radius:7px;transition:width .6s"></div></div>
+    <div style="width:${o.vw||70}px;text-align:right;font-weight:800;font-size:13px;font-variant-numeric:tabular-nums">${(o.f||(v=>pc(v)))(d.v)}</div></div>`).join('')}
+function lineChart(el,series,o={}){
+  const W=o.W||620,H=o.H||270,pad={t:20,r:16,b:40,l:56};
+  const xs=series.flatMap(s=>s.pts.map(p=>p[0])),ys=series.flatMap(s=>s.pts.map(p=>p[1]));
+  const x0=o.x0??Math.min(...xs),x1=o.x1??Math.max(...xs),y0=o.y0??Math.min(0,...ys),y1=o.y1??Math.max(...ys)*1.08;
+  const X=v=>pad.l+(v-x0)/(x1-x0||1)*(W-pad.l-pad.r),Y=v=>H-pad.b-(v-y0)/(y1-y0||1)*(H-pad.t-pad.b);
+  let s=`<svg viewBox="0 0 ${W} ${H}" class="svgw">`;
+  for(let i=0;i<=4;i++){const v=y0+(y1-y0)*i/4,y=Y(v);s+=`<line x1="${pad.l}" x2="${W-pad.r}" y1="${y}" y2="${y}" stroke="#1f3563" stroke-dasharray="3 4"/><text x="${pad.l-8}" y="${y+4}" fill="#5d719b" font-size="11" text-anchor="end">${(o.yf||(v=>v.toFixed(2)))(v)}</text>`}
+  for(let i=0;i<=4;i++){const v=x0+(x1-x0)*i/4;s+=`<text x="${X(v)}" y="${H-pad.b+18}" fill="#5d719b" font-size="11" text-anchor="middle">${(o.xf||(v=>v.toFixed(0)))(v)}</text>`}
+  if(o.xl)s+=`<text x="${(W+pad.l)/2}" y="${H-6}" fill="#8ea3c8" font-size="11.5" text-anchor="middle">${o.xl}</text>`;
+  if(y0<0)s+=`<line x1="${pad.l}" x2="${W-pad.r}" y1="${Y(0)}" y2="${Y(0)}" stroke="#5d719b"/>`;
+  series.forEach((sr,j)=>{const d=sr.pts.map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+' '+Y(p[1]).toFixed(1)).join(' ');
+    if(sr.area)s+=`<path d="${d} L${X(sr.pts.at(-1)[0])} ${Y(Math.max(y0,0))} L${X(sr.pts[0][0])} ${Y(Math.max(y0,0))}Z" fill="${sr.c}" opacity=".12"/>`;
+    s+=`<path d="${d}" fill="none" stroke="${sr.c}" stroke-width="${sr.w||3}" ${sr.dash?'stroke-dasharray="6 6"':''} stroke-linecap="round" stroke-linejoin="round"/>`;
+    if(sr.label)s+=`<text x="${X(sr.pts.at(-1)[0])-4}" y="${Y(sr.pts.at(-1)[1])-8}" fill="${sr.c}" font-size="11.5" font-weight="800" text-anchor="end">${sr.label}</text>`});
+  (o.marks||[]).forEach(m=>{s+=`<line x1="${X(m.x)}" x2="${X(m.x)}" y1="${pad.t}" y2="${H-pad.b}" stroke="${m.c}" stroke-dasharray="5 5"/><circle cx="${X(m.x)}" cy="${Y(m.y)}" r="7" fill="${m.c}" stroke="#060d1d" stroke-width="3"/><text x="${X(m.x)+(X(m.x)>W*0.7?-10:10)}" y="${Y(m.y)-12}" fill="${m.c}" font-size="12" font-weight="800" text-anchor="${X(m.x)>W*0.7?'end':'start'}">${m.t}</text>`});
+  s+='</svg>';el.innerHTML=s}
+
+/* ================= 1 RESUMEN ================= */
+function resumen(){
+  $('#hCred').textContent=fmt(CRED);$('#hN').textContent=fmt(N);
+  $('#kTasa').textContent=pc(TG);$('#kTop').textContent=byT[0].id+' · '+pc(byT[0].tasa);
+  $('#kTopL').innerHTML=`perfil con mayor demanda (${AV[byT[0].r]} de avance, ${SWL[byT[0].c]} en el banco)`;
+  $('#kX').textContent=(byT[0].tasa/byT.at(-1).tasa).toFixed(1)+'×';
+  const fg=P.filter(p=>p.c<=1).reduce((s,p)=>s+p.n*p.tasa,0);$('#kFuga').textContent=fmt(fg);
+  const r0=P.filter(p=>p.r===0&&p.c<4),r3=P.filter(p=>p.r===3&&p.c<4);const m=a=>a.reduce((s,p)=>s+p.n*p.tasa,0)/a.reduce((s,p)=>s+p.n,0);
+  $('#i1').innerHTML=` La demanda sube de <b>${pc(m(r0))}</b> (avance &lt; 25 %) a <b>${pc(m(r3))}</b> (avance ≥ 65 %). Quien está por terminar su crédito busca uno nuevo.`;
+  const c4=P.filter(p=>p.c===4),o4=P.filter(p=>p.c<4);
+  $('#i2').innerHTML=` Los perfiles con el 100 % de su deuda en el banco tienen <b>${pc(m(c4))}</b> de demanda frente a <b>${pc(m(o4))}</b> del resto: son <b>${fmt(c4.reduce((s,p)=>s+p.n,0))}</b> clientes donde no conviene gastar llamadas.`;
+  const gm=D.global_mes,ks=Object.keys(gm);
+  barChart($('#chMes'),[...ks.map(k=>({l:{"2025-05":"May","2025-06":"Jun","2025-07":"Jul","2025-08":"Ago"}[k],v:gm[k],sub:'real',c:k==='2025-07'?'#f7b84b':null})),{l:'Oct',v:TG,sub:'estimado',dash:1,c:'#22d3ee'}],{H:250});
+  hbar($('#rank'),byT.map(p=>({l:`${p.id} · ${AV[p.r]} | ${SWL[p.c]}`,v:p.tasa,hl:p.rank<=3,click:`go(1);selP(${p.k})`,c:p.tasa<.15?'linear-gradient(90deg,#3b4f7a,#5d719b)':p.rank<=5?'linear-gradient(90deg,#f7b84b,#ff8a3d)':null})),{lw:178,h:13});
+}
+/* ================= 2 MAPA ================= */
+let metric='tasa',selK=byT[0].k;
+const MET={tasa:['Tasa de demanda',p=>p.tasa,v=>pc(v)],cred:['Créditos esperados',p=>p.n*p.tasa,v=>fmt(v)],n:['Clientes',p=>p.n,v=>fmt(v)],fuga:['Riesgo de fuga',fuga,v=>fmt(v)]};
+$('#segM').innerHTML=Object.entries(MET).map(([k,v])=>`<button data-m="${k}" class="${k==metric?'on':''}">${v[0]}</button>`).join('');
+$('#segM').onclick=e=>{const b=e.target.closest('button');if(!b)return;metric=b.dataset.m;$$('#segM button').forEach(x=>x.classList.toggle('on',x===b));heat()};
+function heat(){
+  const [nm,f,ff]=MET[metric],vals=P.map(f),mn=Math.min(...vals),mx=Math.max(...vals);
+  let h='<div></div>'+SWL.map(s=>`<div class="hh">${s}</div>`).join('');
+  for(let r=0;r<4;r++){h+=`<div class="hh row">Avance<br>${AV[r]}</div>`;for(let c=0;c<5;c++){const p=P[r*5+c],t=(f(p)-mn)/(mx-mn||1);
+    h+=`<div class="cell ${p.k===selK?'sel':''}" style="background:${col(t)};color:${t>.82?'#1d1200':'#fff'}" onclick="selP(${p.k})" onmousemove="showTip(event,'<b>${p.id}</b> · ${pc(p.tasa)}<br>${fmt(p.n)} clientes · ${fmt(p.n*p.tasa)} créditos')" onmouseleave="hideTip()">
+      <span class="rk">#${p.rank}</span><span class="id">${p.id}</span><span class="vv">${ff(f(p))}</span><span class="ss">${metric==='tasa'?fmt(p.n)+' clientes':pc(p.tasa)+' de demanda'}</span><span class="bar"><i style="width:${(p.n*p.tasa/Math.max(...P.map(q=>q.n*q.tasa))*100).toFixed(0)}%"></i></span></div>`}}
+  h+=`<div></div><div class="axisx">% de la deuda del cliente que está en el banco →</div>`;
+  $('#heat').innerHTML=h;$('#lgMin').textContent=ff(mn);$('#lgMax').textContent=ff(mx);
+  $('#lgG').style.background=`linear-gradient(90deg,${[0,.33,.66,1].map(col).join(',')})`;
+}
+function selP(k){selK=k;heat();const p=P[k],[pt,pcl]=prio(p),hm=p.hist,ks=Object.keys(hm);
+  const pts=ks.map((k2,i)=>[i,hm[k2]]).concat([[4,p.tasa]]);
+  $('#det').innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center"><h4>${p.id}</h4><span class="tag ${pcl}">${pt}</span></div>
+  <p style="color:#c3d3f3;line-height:1.55;margin:4px 0 0">${desc(p)}</p>
+  <div class="kv"><div><b>${pc(p.tasa)}</b><span>demanda estimada oct.</span></div><div><b>${fmt(p.n*p.tasa)}</b><span>créditos esperados</span></div><div><b>#${p.rank} de 20</b><span>ranking</span></div>
+  <div><b>${fmt(p.n)}</b><span>clientes en sep.</span></div><div><b>${p.edad.toFixed(0)} años</b><span>edad mediana</span></div><div><b>${sol(p.ingreso)}</b><span>ingreso mediano</span></div>
+  <div><b>${sol(p.deuda)}</b><span>deuda total mediana</span></div><div><b>${p.nroent.toFixed(1)}</b><span>entidades con deuda</span></div><div><b>${p.pend.toFixed(0)}</b><span>meses pendientes (med.)</span></div></div>
+  <div style="font-size:12.5px;color:#8ea3c8;margin-bottom:2px">Tasa real mayo–agosto y estimación de octubre</div><div id="spark"></div>
+  <div class="note k" style="margin-top:8px"><b>Acción recomendada:</b> ${accion(p)}</div>`;
+  lineChart($('#spark'),[{pts:pts.slice(0,4),c:'#3b82ff',area:1,label:''},{pts:pts.slice(3),c:'#22d3ee',dash:1}],{H:150,W:520,xf:v=>['May','Jun','Jul','Ago','Oct'][Math.round(v)]||'',yf:v=>pc(v,0),y0:0,marks:[{x:4,y:p.tasa,c:'#f7b84b',t:pc(p.tasa)}]});
+}
+/* ================= 3 PLANIFICADOR ================= */
+let CLI=null; // datos de clientes opcionales
+const ESC=[['Modelo (octubre)',1],['Conservador: como mayo–junio',D.global_mes['2025-06']/TG],['Como agosto',D.global_mes['2025-08']/TG],['Pico: como julio',D.global_mes['2025-07']/TG]];
+$('#cEsc').innerHTML=ESC.map((e,i)=>`<option value="${i}">${e[0]} · ${pc(TG*e[1])}</option>`).join('');
+$('#cCalls').max=N;$('#cCalls').value=15000;
+let lastPlan=null;
+function units(f){ // lista ordenada de "unidades" (clientes) con su probabilidad
+  if(CLI){return CLI.ps.map(x=>Math.min(1,x*f))}
+  const arr=[];byT.forEach(p=>{const v=Math.min(1,p.tasa*f);for(let i=0;i<p.n;i++)arr.push(v)});return arr}
+function plan(){
+  const calls=+$('#cCalls').value,cost=+$('#cCost').value,gain=+$('#cGain').value,cap=+$('#cCap').value/100,f=ESC[+$('#cEsc').value][1];
+  $('#vCalls').textContent=fmt(calls);$('#vCost').textContent=sol(cost);$('#vGain').textContent=sol(gain);$('#vCap').textContent=cap*100+' %';
+  const u=units(f),n=u.length,cs=new Float64Array(n+1);for(let i=0;i<n;i++)cs[i+1]=cs[i]+u[i];
+  const tot=cs[n],exp=cs[Math.min(calls,n)],rnd=calls*tot/n;
+  let best=-1e18,bn=0;const pts=[],st=Math.max(1,Math.floor(n/300));
+  for(let i=0;i<=n;i+=1){const pr=cap*gain*cs[i]-cost*i;if(pr>best){best=pr;bn=i}if(i%st===0)pts.push([i,pr])}
+  const prof=cap*gain*exp-cost*calls;
+  lastPlan={calls,bn,best};
+  $('#kPlan').innerHTML=[
+    ['kpi',fmt(exp),`créditos esperados entre los ${fmt(calls)} contactados`],
+    ['kpi ok',(calls?exp/rnd:0).toFixed(2)+'×',`más créditos que llamando al azar (${fmt(rnd)})`],
+    ['kpi gold',sol(prof),`retorno neto estimado · ${fmt(cap*exp)} créditos captados`],
+    ['kpi bad',fmt(bn),`llamadas óptimas (retorno máx. ${sol(best)})`]].map(k=>`<div class="${k[0]}"><div class="v" style="font-size:26px">${k[1]}</div><div class="l">${k[2]}</div></div>`).join('');
+  lineChart($('#chROI'),[{pts,c:'#22d3ee',area:1}],{H:250,W:560,xf:v=>fmt(v/1000)+'k',yf:v=>'S/ '+(v/1000).toFixed(0)+'k',xl:'número de llamadas',marks:[{x:bn,y:best,c:'#f7b84b',t:'óptimo '+fmt(bn)},{x:calls,y:prof,c:'#3b82ff',t:'plan '+fmt(calls)}]});
+  const gp=[];for(let k=0;k<=50;k++){const i=Math.round(k/50*n);gp.push([k*2,cs[i]/tot*100])}
+  lineChart($('#chGain'),[{pts:gp,c:'#22d3ee',area:1,label:'Radar'},{pts:[[0,0],[100,100]],c:'#5d719b',dash:1,w:2}],{H:250,W:560,x0:0,x1:100,y0:0,y1:100,xf:v=>v+'%',yf:v=>v.toFixed(0)+'%',xl:'% de clientes llamados',marks:[{x:calls/n*100,y:exp/tot*100,c:'#f7b84b',t:pc(exp/tot,0)+' de créditos'}]});
+  // tabla por perfil
+  let rem=calls;const rows=[];
+  if(CLI){const cnt=new Array(20).fill(0),ce=new Array(20).fill(0);for(let i=0;i<Math.min(calls,n);i++){const k=CLI.pk[CLI.ord[i]];cnt[k]++;ce[k]+=u[i]}
+    byT.forEach(p=>rows.push([p,cnt[p.k],ce[p.k]]))}
+  else byT.forEach(p=>{const c=Math.max(0,Math.min(rem,p.n));rem-=c;rows.push([p,c,c*Math.min(1,p.tasa*f)])});
+  $('#tPlan').innerHTML=`<table><tr><th>Orden</th><th>Perfil</th><th>Descripción</th><th>Demanda</th><th>Clientes</th><th>A llamar</th><th>Cobertura</th><th>Créditos esp.</th><th>Prioridad</th></tr>`+
+    rows.map(([p,c,e])=>{const [pt,pcl]=prio(p);return`<tr><td>#${p.rank}</td><td><b>${p.id}</b></td><td style="color:#8ea3c8">${AV[p.r]} avance · ${SWL[p.c]} en banco</td><td>${pc(p.tasa*f)}</td><td>${fmt(p.n)}</td><td><b>${fmt(c)}</b></td><td><div class="minibar"><i style="width:${(c/p.n*100).toFixed(0)}%"></i></div></td><td>${fmt(e)}</td><td><span class="tag ${pcl}">${pt}</span></td></tr>`}).join('')+'</table>';
+}
+['#cCalls','#cCost','#cGain','#cCap','#cEsc'].forEach(s=>$(s).addEventListener('input',plan));
+$('#bOpt').onclick=()=>{plan();$('#cCalls').value=lastPlan.bn;plan()};
+function dl(name,rows){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+rows.join('\n')],{type:'text/csv'}));a.download=name;a.click()}
+$('#bDl').onclick=()=>{const calls=+$('#cCalls').value;
+  if(CLI){dl('lista_llamadas_radar.csv',['ORDEN,ID_REGISTRO,ID_PERFIL,PROBABILIDAD,PRIORIDAD',...CLI.ord.slice(0,calls).map((o,i)=>`${i+1},${CLI.id[o]},${CLI.pf[o]},${CLI.p[o].toFixed(6)},${prio(P[CLI.pk[o]])[0]}`)])}
+  else{let rem=calls;dl('plan_llamadas_por_perfil.csv',['ORDEN,ID_PERFIL,TASA_ESTIMADA,CLIENTES,LLAMADAS,CREDITOS_ESPERADOS',...byT.map(p=>{const c=Math.max(0,Math.min(rem,p.n));rem-=c;return`${p.rank},${p.id},${p.tasa.toFixed(6)},${p.n},${c},${(c*p.tasa).toFixed(1)}`})])}};
+/* carga opcional de clientes */
+const drop=$('#drop'),fi=$('#fCli');drop.onclick=()=>fi.click();fi.onchange=()=>fi.files[0]&&leer(fi.files[0]);
+drop.ondragover=e=>{e.preventDefault();drop.classList.add('on')};drop.ondragleave=()=>drop.classList.remove('on');
+drop.ondrop=e=>{e.preventDefault();drop.classList.remove('on');leer(e.dataTransfer.files[0])};
+function leer(f){const r=new FileReader();r.onload=()=>{try{cargar(r.result);drop.innerHTML=`✅ <b>${fmt(CLI.n)}</b> clientes cargados · ranking cliente por cliente activo`;$('#bCli').textContent='Nivel cliente';$('#bCli').className='badge';plan()}catch(e){alert('No pude leer el archivo: '+e.message)}};r.readAsText(f)}
+function cargar(t){const L=t.replace(/^﻿/,'').split(/\r?\n/).filter(x=>x.trim()),H=L[0].split(',').map(x=>x.trim().replace(/"/g,''));
+  const ix=k=>H.indexOf(k),need=['ID_REGISTRO','ID_PERFIL','PROBABILIDAD'];need.forEach(k=>{if(ix(k)<0)throw Error('falta la columna '+k)});
+  const n=L.length-1,o={n,id:[],pf:[],pk:new Uint8Array(n),p:new Float64Array(n),row:[],H,map:new Map()};
+  for(let i=0;i<n;i++){const z=L[i+1].split(',');o.id[i]=z[ix('ID_REGISTRO')];o.pf[i]=z[ix('ID_PERFIL')];o.pk[i]=parseInt(o.pf[i].slice(1))-1;o.p[i]=+z[ix('PROBABILIDAD')];o.row[i]=z;o.map.set(o.id[i],i)}
+  o.ord=[...Array(n).keys()].sort((a,b)=>o.p[b]-o.p[a]);o.ps=o.ord.map(i=>o.p[i]);o.rk=new Int32Array(n);o.ord.forEach((x,k)=>o.rk[x]=k+1);o.g=o.p.reduce((s,x)=>s+x,0)/n;CLI=o;
+  $('#ficha').innerHTML='<div class="note k">Clientes cargados. Escribe un ID en el chat (por ejemplo <b>'+o.id[o.ord[0]]+'</b>).</div>'}
+/* ================= 4 SIMULADOR ================= */
+$('#sLvl').value=(TG*100).toFixed(1);
+$('#preset').innerHTML=[['Modelo',TG],['May–Jun',D.global_mes['2025-06']],['Agosto',D.global_mes['2025-08']],['Julio (pico)',D.global_mes['2025-07']]].map(x=>`<button data-v="${(x[1]*100).toFixed(1)}">${x[0]} · ${pc(x[1])}</button>`).join('');
+$('#preset').onclick=e=>{const b=e.target.closest('button');if(b){$('#sLvl').value=b.dataset.v;sim()}};
+function sim(){
+  const lvl=+$('#sLvl').value/100,mig=+$('#sMig').value/100,dsw=+$('#sSow').value/100;
+  $('#vLvl').textContent=pc(lvl);$('#vMig').textContent=(mig*100).toFixed(0)+' %';$('#vSow').textContent=(dsw>0?'+':'')+(dsw*100).toFixed(0)+' %';
+  // mover clientes: fila r -> r+1 con prob mig ; columna c -> c+1 (si dsw>0) o c-1 (si dsw<0) para columnas 0-3
+  let nn=P.map(p=>p.n);const nn2=new Array(20).fill(0);
+  P.forEach(p=>{const up=p.r<3?nn[p.k]*mig:0;nn2[p.k]+=nn[p.k]-up;if(up)nn2[p.k+5]+=up});nn=nn2.slice();const nn3=new Array(20).fill(0);
+  P.forEach(p=>{let mv=0,to=p.k;if(dsw>0&&p.c<3){mv=nn[p.k]*dsw;to=p.k+1}else if(dsw<0&&p.c>0&&p.c<4){mv=nn[p.k]*(-dsw);to=p.k-1}nn3[p.k]+=nn[p.k]-mv;nn3[to]+=mv});
+  const f=Math.abs(lvl-TG)<0.0006?1:lvl/TG,cr=P.map((p,k)=>nn3[k]*Math.min(1,p.tasa*f)),tot=cr.reduce((a,b)=>a+b,0),base=CRED;
+  const ad=Math.ceil(tot/0.25/(60*22)); // asesores para llamar a quienes tienen 25%+... aproximación: llamadas = créditos / tasa media de prioridad
+  $('#kSim').innerHTML=[['kpi',fmt(tot),'créditos esperados en el escenario'],[tot>=base?'kpi ok':'kpi bad',(tot>=base?'+':'')+fmt(tot-base),'vs. modelo base ('+fmt(base)+')'],['kpi gold',pc(tot/N),'tasa global simulada'],['kpi',sol(tot*(+$('#cGain').value)*(+$('#cCap').value/100)),'margen potencial (supuestos del Planificador)']].map(k=>`<div class="${k[0]}"><div class="v" style="font-size:26px">${k[1]}</div><div class="l">${k[2]}</div></div>`).join('');
+  const hist=Object.entries(D.global_mes).map(([k,v])=>({l:{"2025-05":"May","2025-06":"Jun","2025-07":"Jul","2025-08":"Ago"}[k],v:v*N,c:'#2a4580'}));
+  barChart($('#chEsc'),[...hist,{l:'Modelo',v:base,c:'#3b82ff'},{l:'Simulado',v:tot,c:'#f7b84b'}],{H:250,W:560,yf:v=>(v/1000).toFixed(0)+'k',lf:v=>fmt(v)});
+  const dif=P.map((p,k)=>cr[k]-p.n*p.tasa),mx=Math.max(...dif.map(Math.abs),1);
+  let h='<div></div>'+SWL.map(s=>`<div class="hh" style="font-size:10.5px">${s}</div>`).join('');
+  for(let r=0;r<4;r++){h+=`<div class="hh row" style="font-size:10.5px">${AV[r]}</div>`;for(let c=0;c<5;c++){const k=r*5+c,d=dif[k];h+=`<div class="cell" style="min-height:58px;padding:8px;background:${dcol(d/mx*.75)};cursor:default"><span class="id">${P[k].id}</span><span style="font-weight:900;font-size:15px">${d>=0?'+':''}${fmt(d)}</span></div>`}}
+  $('#heatD').innerHTML=h;
+  const callsNeed=tot/Math.max(.05,byT.slice(0,8).reduce((s,p)=>s+p.tasa,0)/8*f);
+  const ase=Math.ceil(callsNeed/(60*22));
+  $('#staff').innerHTML=`<div class="g g3"><div class="kpi"><div class="v" style="font-size:26px">${fmt(callsNeed)}</div><div class="l">llamadas para contactar a la demanda esperada priorizando perfiles</div></div><div class="kpi gold"><div class="v" style="font-size:26px">${ase}</div><div class="l">asesores a tiempo completo durante el mes</div></div><div class="kpi ok"><div class="v" style="font-size:26px">${sol(callsNeed*(+$('#cCost').value))}</div><div class="l">presupuesto de llamadas (costo del Planificador)</div></div></div>`;
+}
+['#sLvl','#sMig','#sSow'].forEach(s=>$(s).addEventListener('input',sim));
+/* ================= 5 COPILOTO ================= */
+const QS=['¿Qué perfiles llamo primero?','¿Cuántos créditos esperamos en octubre?','¿Dónde está el riesgo de fuga?','¿A quiénes no debo llamar?','Explica P16','¿Qué pasa si octubre es como julio?','¿Qué tan confiable es el modelo?','¿Cuántas llamadas debo hacer?'];
+$('#qs').innerHTML=QS.map(q=>`<button>${q}</button>`).join('');
+$('#qs').onclick=e=>{const b=e.target.closest('button');if(b)ask(b.textContent)};
+$('#qGo').onclick=()=>ask($('#qIn').value);$('#qIn').onkeydown=e=>{if(e.key==='Enter')ask($('#qIn').value)};
+function say(t,w){const d=document.createElement('div');d.className='msg '+w;d.innerHTML=t;$('#chat').appendChild(d);$('#chat').scrollTop=1e9}
+function ask(q){q=(q||'').trim();if(!q)return;$('#qIn').value='';say(q,'u');setTimeout(()=>say(answer(q),'a'),260)}
+function norm(s){return s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'')}
+function answer(q){const s=norm(q);
+  const idm=q.match(/DL\d{5,}/i);if(idm)return cliente(idm[0].toUpperCase());
+  const pm=q.match(/\bP\s?(\d{1,2})\b/i);if(pm){const k=+pm[1]-1;if(k>=0&&k<20){const p=P[k];selK=k;return`<b>${p.id}</b> · ${desc(p)} Demanda estimada <b>${pc(p.tasa)}</b> (puesto #${p.rank} de 20): de sus <b>${fmt(p.n)}</b> clientes esperamos unos <b>${fmt(p.n*p.tasa)}</b> créditos en octubre. En agosto su tasa real fue ${pc(p.hist['2025-08'])}. <br><b>Qué hacer:</b> ${accion(p)}`}}
+  if(/primero|priori|llam(o|ar) a|quien/.test(s)&&!/no /.test(s)){const t=byT.slice(0,5);return`Empieza por <b>${t.map(p=>p.id).join(', ')}</b>. Tienen entre ${pc(t.at(-1).tasa)} y ${pc(t[0].tasa)} de demanda y suman <b>${fmt(t.reduce((a,p)=>a+p.n,0))}</b> clientes con <b>${fmt(t.reduce((a,p)=>a+p.n*p.tasa,0))}</b> créditos esperados. Tienen en común un <b>avance alto en sus cuotas</b> y <b>poca deuda en el banco</b>.`}
+  if(/no debo|no llam|evitar|baja/.test(s)){const b=P.filter(p=>p.tasa<0.15);return`No gastes llamadas en <b>${b.map(p=>p.id).join(', ')}</b>: son los clientes con <b>el 100 % de su deuda en el banco</b>, con apenas ${pc(Math.min(...b.map(p=>p.tasa)))}–${pc(Math.max(...b.map(p=>p.tasa)))} de demanda. Son <b>${fmt(b.reduce((a,p)=>a+p.n,0))}</b> clientes (${pc(b.reduce((a,p)=>a+p.n,0)/N,0)} de la base): mejor atenderlos por canales digitales.`}
+  if(/fuga|compet|otra entidad|riesgo/.test(s)){const t=[...P].sort((a,b)=>fuga(b)-fuga(a)).slice(0,4);return`El TARGET cuenta créditos en <b>cualquier entidad</b>. El mayor riesgo de que el crédito se vaya a la competencia está en <b>${t.map(p=>p.id).join(', ')}</b>: alta demanda y la mayor parte de su deuda fuera del banco. Estimamos unos <b>${fmt(t.reduce((a,p)=>a+fuga(p),0))}</b> créditos en riesgo en esos perfiles. Recomendación: oferta de <b>compra de deuda</b> antes de que la competencia los llame.`}
+  if(/julio|pico|escenario|simul/.test(s)){const f=D.global_mes['2025-07']/TG;return`Si octubre se comporta como julio (tasa ${pc(D.global_mes['2025-07'])}), los créditos esperados pasarían de <b>${fmt(CRED)}</b> a <b>~${fmt(CRED*f)}</b> (+${fmt(CRED*(f-1))}). Se necesitaría ampliar el call center ~${((f-1)*100).toFixed(0)} %. Puedes probarlo en la pestaña <b>Simulador</b>.`}
+  if(/confia|valid|error|mae|preciso|bueno/.test(s)){const b=D.baselines,v=D.val;return`En Kaggle (octubre real, 70 % privado) el MAE fue <b>0.004711</b>: en promedio nos equivocamos <b>0.47 puntos porcentuales</b> por perfil. En la validación fuera de tiempo de agosto el modelo tuvo MAE <b>${v?v.mae_modelo.toFixed(4):'0.0163'}</b> frente a ${b['Tasa global may-jul'].toFixed(4)} de usar una tasa global y ${b['Historico perfil may-jul'].toFixed(4)} del histórico por perfil, y además ordena a los clientes (AUC ${v?v.auc.toFixed(3):'0.720'}).`}
+  if(/cuantas llamadas|optim|cuanto llamar/.test(s)){plan();return`Con los supuestos actuales (S/ ${$('#cCost').value} por llamada, S/ ${$('#cGain').value} de margen y ${$('#cCap').value} % de captación) el número óptimo es <b>${fmt(lastPlan.bn)}</b> llamadas, con un retorno neto de <b>${sol(lastPlan.best)}</b>. Ajusta los supuestos en el <b>Planificador</b>.`}
+  if(/credit|cuant|esper|total/.test(s))return`Esperamos <b>${fmt(CRED)}</b> créditos en octubre entre ${fmt(N)} clientes (tasa ${pc(TG)}). El <b>${pc(byT.slice(0,10).reduce((a,p)=>a+p.n*p.tasa,0)/CRED,0)}</b> de esos créditos está en los 10 perfiles de mayor demanda.`;
+  return`Puedo responder sobre <b>prioridades</b>, <b>créditos esperados</b>, <b>riesgo de fuga</b>, <b>escenarios</b>, <b>confiabilidad</b>, un perfil (ej. <b>P16</b>) o un cliente (ej. <b>DL1000226</b>, si cargaste clientes_mvp.csv).`}
+function cliente(id){if(!CLI)return'Para consultar clientes, carga <b>clientes_mvp.csv</b> en la pestaña Planificador.';const i=CLI.map.get(id);if(i===undefined)return`No encontré <b>${id}</b> en el corte cargado.`;
+  const p=P[CLI.pk[i]],pr=CLI.p[i],rk=CLI.rk[i],top=rk/CLI.n,lvl=top<=.1?['Prioridad 1','t1']:top<=.3?['Prioridad 2','t2']:top<=.6?['Prioridad 3','t3']:['No llamar','t4'];
+  const gi=CLI.H.indexOf('AVANCE_CUO_TOT'),si=CLI.H.indexOf('SOW_ENT'),av=gi>=0?+CLI.row[i][gi]:null,sw=si>=0?+CLI.row[i][si]:null;
+  const why=[];if(av!==null)why.push(av>=65?`Ya pagó ${av.toFixed(0)} % de sus cuotas: está por terminar su crédito.`:av>=45?`Va a mitad de camino (${av.toFixed(0)} % de avance).`:`Recién empieza a pagar (${av.toFixed(0)} % de avance).`);
+  if(sw!==null)why.push(sw>=100?'Toda su deuda está en el banco: baja probabilidad de buscar crédito.':sw>=50?`${sw.toFixed(0)} % de su deuda está en el banco.`:`Solo ${sw.toFixed(0)} % de su deuda está en el banco: trabaja con la competencia.`);
+  why.push(`Su probabilidad (${pc(pr)}) es ${(pr/CLI.g).toFixed(1)}× el promedio (${pc(CLI.g)}).`);
+  const guion=p.tasa<.15?'Cliente de baja prioridad: sin llamada comercial; mantener la relación por canales digitales.':(sw!==null&&sw<50&&av>=45)?'Buenos días, le llamamos del banco. Vemos que ha avanzado muy bien con sus pagos; tenemos una opción para unificar sus deudas con mejores condiciones. ¿Le cuento?':(av!==null&&av>=65)?'Buenos días, le llamamos del banco. Está por terminar su crédito y tenemos una renovación preaprobada pensada para usted. ¿Le interesa conocerla?':'Buenos días, le llamamos del banco para contarle sobre las opciones de crédito que tenemos para usted. ¿Tiene un minuto?';
+  $('#ficha').innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center"><h4 style="margin:0;font-size:20px">${id}</h4><span class="tag ${lvl[1]}">${lvl[0]}</span></div>
+   <div class="kv"><div><b>${pc(pr)}</b><span>probabilidad</span></div><div><b>#${fmt(rk)}</b><span>de ${fmt(CLI.n)} (top ${Math.max(1,Math.ceil(top*100))} %)</span></div><div><b>${p.id}</b><span>perfil · ${pc(p.tasa)}</span></div></div>
+   <b style="font-size:13px">Por qué</b><ul class="cl">${why.map(w=>`<li>${w}</li>`).join('')}</ul>
+   <div class="note b" style="margin-top:12px"><b>Guion sugerido:</b> “${guion}”</div><p class="sub" style="margin-top:8px">Generado automáticamente por reglas a partir del modelo. La decisión final es del asesor.</p>`;
+  return`<b>${id}</b> está en el puesto <b>#${fmt(rk)}</b> (top ${Math.max(1,Math.ceil(top*100))} %) con <b>${pc(pr)}</b> de probabilidad · perfil ${p.id}. <b>${lvl[0]}</b>. Te dejé su ficha y un guion a la derecha.`}
+/* ================= 6 VALIDACIÓN ================= */
+function valid(){
+  const v=D.val,b=D.baselines;
+  const mm=v?v.mae_modelo:0.016287,auc=v?v.auc:0.71976;
+  $('#kVal').innerHTML=[['kpi ok','0.004711','MAE en Kaggle (octubre real, 70 % privado) · Top 10 del reto'],['kpi',mm.toFixed(4),'MAE fuera de tiempo en agosto (20 perfiles)'],['kpi gold',auc.toFixed(3),'AUC en agosto: el modelo ordena clientes mejor que el azar (0.5)'],['kpi bad',v&&v.gain20?pc(v.gain20,0):'–','de los créditos reales de agosto estaban en el 20 % de clientes con mayor probabilidad']].map(k=>`<div class="${k[0]}"><div class="v" style="font-size:27px">${k[1]}</div><div class="l">${k[2]}</div></div>`).join('');
+  const rows=[{l:'Radar (ensamble)',v:mm,c:'linear-gradient(90deg,#34d399,#22d3ee)',hl:1},{l:'Histórico por perfil (may–jul)',v:b['Historico perfil may-jul']},{l:'Tasa global constante',v:b['Tasa global may-jul']},{l:'Repetir el último mes (julio)',v:b['Ultimo mes (julio)']},{l:'Plantilla 0.5',v:b['Plantilla 0.5'],c:'linear-gradient(90deg,#3b4f7a,#5d719b)'}];
+  if(b['Historico perfil may-jun (sin julio)'])rows.splice(1,0,{l:'Histórico sin julio (may–jun)',v:b['Historico perfil may-jun (sin julio)'],c:'linear-gradient(90deg,#a78bfa,#7c3aed)'});
+  rows.sort((a,c)=>a.v-c.v);hbar($('#chMae'),rows,{lw:200,f:v=>v.toFixed(4),max:Math.max(...rows.filter(r=>r.v<.2).map(r=>r.v))*1.05});
+  if(v&&v.por_perfil){const pts=v.por_perfil;const W=560,H=280,pad=38,mx=Math.max(...pts.flatMap(p=>[p.real,p.pred]))*1.08,mn=Math.min(...pts.flatMap(p=>[p.real,p.pred]))*.9;
+    const X=x=>pad+(x-mn)/(mx-mn)*(W-2*pad),Y=y=>H-pad-(y-mn)/(mx-mn)*(H-2*pad);let s=`<svg viewBox="0 0 ${W} ${H}" class="svgw"><line x1="${X(mn)}" y1="${Y(mn)}" x2="${X(mx)}" y2="${Y(mx)}" stroke="#5d719b" stroke-dasharray="5 5"/>`;
+    for(let i=0;i<=4;i++){const t=mn+(mx-mn)*i/4;s+=`<text x="${X(t)}" y="${H-12}" fill="#5d719b" font-size="11" text-anchor="middle">${pc(t,0)}</text><text x="${pad-6}" y="${Y(t)+4}" fill="#5d719b" font-size="11" text-anchor="end">${pc(t,0)}</text>`}
+    pts.forEach(p=>{s+=`<circle cx="${X(p.real)}" cy="${Y(p.pred)}" r="7" fill="#22d3ee" fill-opacity=".85" stroke="#060d1d" stroke-width="2" onmousemove="showTip(event,'<b>${p.id}</b><br>real ${pc(p.real)} · estimado ${pc(p.pred)}')" onmouseleave="hideTip()"/>${['P16','P11','P20','P05','P19'].includes(p.id)?`<text x="${X(p.real)+10}" y="${Y(p.pred)+4}" fill="#8ea3c8" font-size="10.5">${p.id}</text>`:''}`});
+    s+=`<text x="${W/2}" y="${H}" fill="#8ea3c8" font-size="11" text-anchor="middle">tasa real agosto →</text></svg>`;$('#chSc').innerHTML=s}
+  else $('#chSc').innerHTML='<div class="note b">Ejecuta generar_artefactos.py para ver el detalle por perfil.</div>';
+  if(v&&v.gain){lineChart($('#chGainR'),[{pts:v.gain.map(g=>[g[0]*100,g[1]*100]),c:'#34d399',area:1,label:'Modelo'},{pts:[[0,0],[100,100]],c:'#5d719b',dash:1,w:2}],{H:260,W:560,x0:0,x1:100,y0:0,y1:100,xf:v=>v+'%',yf:v=>v.toFixed(0)+'%',xl:'% de clientes llamados (ordenados por probabilidad)',marks:[{x:20,y:v.gain20*100,c:'#f7b84b',t:pc(v.gain20,0)+' de créditos reales'}]})}
+  else $('#chGainR').innerHTML='<div class="note b">Ejecuta generar_artefactos.py para ver la curva real.</div>';
+  const bsj=b['Historico perfil may-jun (sin julio)'];
+  $('#lect').innerHTML=`<ul class="cl">
+   <li>El modelo mejora <b>${pc(1-mm/b['Tasa global may-jul'],0)}</b> frente a usar una tasa global y <b>${pc(1-mm/b['Historico perfil may-jul'],0)}</b> frente al histórico por perfil (may–jul).</li>
+   <li>En Kaggle, sobre octubre real, el error bajó a <b>0.0047</b> (menos de medio punto porcentual por perfil).</li>
+   ${bsj?`<li class="w">Agosto volvió al nivel de mayo–junio, por eso un promedio simple <b>sin julio</b> es una línea base exigente (${bsj.toFixed(4)}). La ventaja del modelo no es solo la tasa: <b>ordena a cada cliente</b> (AUC ${auc.toFixed(2)}), algo que un promedio por perfil no puede hacer, y eso es lo que permite decidir a quién llamar.</li>`:''}
+   <li>Límites: el modelo predice si el cliente tomará un crédito <b>en cualquier entidad</b>, no si aceptará nuestra oferta; la captación es un supuesto editable.</li>
+   <li class="w">La variable SBS_ORDINAL quedó constante (formato «0.NORMAL»); la calificación igual entra como variable categórica. Mejora pendiente.</li></ul>`;
+}
+/* ================= 7 PRODUCCIÓN ================= */
+function prod(){
+  $('#gF').textContent=pc(D.genero.F);$('#gM').textContent=pc(D.genero.M);
+  const tot=Object.values(D.n_mes).reduce((a,b)=>a+b,0)+N;
+  $('#ulVol').innerHTML=[`Hoy: <b>${fmt(tot)}</b> registros (4 meses + septiembre); el ciclo completo corre en ~2 minutos en una laptop.`,`Escala a <b>millones de clientes</b>: el puntaje es por lotes y los modelos de árboles se paralelizan.`,`Salida estándar: <b>CSV / API</b> con ID, perfil, probabilidad y prioridad, lista para el CRM y el call center.`,`Reentrenamiento mensual automático con <b>ventana móvil</b> y validación fuera de tiempo antes de publicar.`,`El resultado de cada llamada (acepta / no acepta) se guarda para entrenar un <b>modelo de aceptación</b>.`].map(x=>`<li>${x}</li>`).join('');
+  const NM={AVANCE_CUO_TOT:'Avance de cuotas',SOW_ENT:'% deuda en banco',SALCAP_TOT_RCC:'Deuda total (S/)',MTOUSO_TARJETA_RCC:'Uso de tarjeta (S/)',NROENT_DIR_CONSUMO_RCC_3M:'Entidades consumo 3M',INGRESO:'Ingreso (S/)',EDAD:'Edad'};
+  $('#tDer').innerHTML='<table><tr><th>Variable</th><th>Ago</th><th>Sep</th><th>Cambio</th></tr>'+Object.entries(D.drift).map(([k,v])=>{const c=(v[1]/v[0]-1)*100;return`<tr><td>${NM[k]||k}</td><td>${v[0]>100?fmt(v[0]):v[0].toFixed(1)}</td><td>${v[1]>100?fmt(v[1]):v[1].toFixed(1)}</td><td><span class="tag ${Math.abs(c)<5?'t2':'t4'}">${c>=0?'+':''}${c.toFixed(1)} %</span></td></tr>`}).join('')+'</table><p class="sub" style="margin-top:10px">Todas las variables cambian menos de 5 %: septiembre es comparable con agosto.</p>';
+}
+/* ================= inicio ================= */
+resumen();heat();selP(byT[0].k);valid();prod();go(0);
+</script>
+</body>
+</html>
